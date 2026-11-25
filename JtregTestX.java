@@ -24,7 +24,8 @@
 
 /*
  * @test
- * @library . /test/lib
+ * @library ../lib /test/lib
+ * @build Test FuzzerUtils
  * @run driver JtregTest
  */
 import java.io.*;
@@ -36,9 +37,25 @@ import jdk.test.lib.process.ProcessTools;
 import jdk.test.lib.Utils;
 
 public class JtregTest {
+
     public static void main(String... args) throws Exception {
-        OutputAnalyzer output = ProcessTools.executeTestJvm(
+        OutputAnalyzer output = ProcessTools.executeTestJava(
                 "-Xmx512m",
+                "-XX:+UnlockDiagnosticVMOptions",
+                "-Xbatch",
+                "-XX:+LogCompilation",
+                // Stress* are c2-specific stress flags, so IgnoreUnrecognizedVMOptions is needed
+                "-XX:+IgnoreUnrecognizedVMOptions",
+                "-XX:+StressLCM",
+                "-XX:+StressGCM",
+                "-XX:+StressIGVN",
+                "-XX:+StressCCP",
+                "-XX:+StressLoopPeeling",
+                "-XX:+StressMacroExpansion",
+                "-XX:+StressMacroElimination",
+                "-XX:+StressIncrementalInlining",
+                // Improve performance: do not zap heap
+                "-XX:-ZapUnusedHeapArea",
 		"Test"
 	);
 	output.shouldHaveExitValue(0);

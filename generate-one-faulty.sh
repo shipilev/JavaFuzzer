@@ -8,9 +8,9 @@ TEST_OPTS="-Xmx512m -XX:+UnlockDiagnosticVMOptions -XX:+StressLCM -XX:+StressGCM
 # Note it covers for generated tests that never finish, and also for tests that would
 # run longer in some unusual JVM mode (for example, with lots of verification).
 # Time is in seconds.
-C2_TIMEOUT=5
+C2_TIMEOUT=1
 
-# Target that C1 is about 10x slower: unusual exceptions, like Div/0 exceptions
+# Target that C1 is about 5x slower: unusual exceptions, like Div/0 exceptions
 # make the generated code slower than C2.
 C1_TIMEOUT=5
 
@@ -23,7 +23,7 @@ while true; do
   rm -f *.java Fuzzer* *.out
   ruby -I$R/rb $R/rb/Fuzzer.rb -f $R/rb/config.yml > Test.java
   cp ../FuzzerUtils.class .
-  javac -J-Xmx512m -J-XX:ActiveProcessorCount=1 --release 8 Test.java
+  javac -J-Xmx512m -J-XX:ActiveProcessorCount=1 --release 8 -Xlint:-options Test.java
 
   # Trial balloon: does it timeout in C2?
   for T in `seq 1 $C2_TRIES`; do

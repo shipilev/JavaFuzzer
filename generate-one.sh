@@ -6,28 +6,29 @@ set -u
 # Epsilon, which would discard the candidate. The real test would run with larger Xmx
 # to provide larger safety margin. This also makes Fuzzer tests runnable with Epsilon
 # itself. Also, shun any GC output to avoid contaminating the golden VM output.
-TEST_OPTS="-Xms256m -Xmx256m -XX:+AlwaysPreTouch -Xlog:gc*=error -XX:+UnlockExperimentalVMOptions -XX:+UseEpsilonGC"
+#TEST_OPTS="-Xms256m -Xmx256m -XX:+AlwaysPreTouch -Xlog:gc*=error -XX:+UnlockExperimentalVMOptions -XX:+UseEpsilonGC"
+TEST_OPTS="-Xms256m -Xmx256m"
 
 # Maximum test running time to be considered stable.
 # Note it covers for generated tests that never finish, and also for tests that would
 # run longer in some unusual JVM mode (for example, with lots of verification).
 # Time is in seconds.
-C2_TIMEOUT=10
+C2_TIMEOUT=5
 
 # Target that C1 is about 10x slower: unusual exceptions, like Div/0 exceptions
 # make the generated code slower than C2.
-C1_TIMEOUT=100
+C1_TIMEOUT=50
 
-# Target that interpreter is about 100x slower; everything else
+# Target that interpreter is about 100x slower than C2; everything else
 # is something off the rails, e.g. code that is generally dead
-INT_TIMEOUT=1000
+INT_TIMEOUT=500
 
 R=$1
 
 while true; do
   rm -f *.java Fuzzer* *.out
   ruby -I$R/rb $R/rb/Fuzzer.rb -f $R/rb/config.yml > Test.java
-  cp ../FuzzerUtils.class .
+  cp ../lib/FuzzerUtils.class .
   javac -J-Xmx512m -J-XX:ActiveProcessorCount=1 --release 8 Test.java
 
   # Trial balloon: does it timeout in C2?
@@ -79,3 +80,5 @@ while true; do
     continue;
   fi
 done
+
+rm *.class

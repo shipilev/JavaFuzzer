@@ -24,7 +24,8 @@
 
 /*
  * @test
- * @library . /testlibrary
+ * @library ../lib /test/lib
+ * @build Test FuzzerUtils
  * @run driver JtregTest
  */
 import java.io.*;
@@ -36,9 +37,22 @@ import com.oracle.java.testlibrary.ProcessTools;
 import com.oracle.java.testlibrary.Utils;
 
 public class JtregTest {
-    public static void main(String... args) throws Throwable {
+   public static void main(String... args) throws Throwable {
+        // StressSeed is uint
+        int seed = new Random().nextInt(Integer.MAX_VALUE);
         OutputAnalyzer output = ProcessTools.executeTestJvm(
                 "-Xmx512m",
+                // Stress* are c2-specific stress flags, so IgnoreUnrecognizedVMOptions is needed
+                "-XX:+IgnoreUnrecognizedVMOptions",
+                "-XX:+StressLCM",
+                "-XX:+StressGCM",
+                "-XX:+StressIGVN",
+                "-XX:+StressCCP",
+                "-XX:+StressIncrementalInlining",
+                "-XX:+StressMacroExpansion",
+                "-XX:StressSeed=" + seed,
+                // Improve performance: do not zap heap
+                "-XX:-ZapUnusedHeapArea",
 		"Test"
 	);
 	output.shouldHaveExitValue(0);
