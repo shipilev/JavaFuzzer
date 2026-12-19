@@ -43,6 +43,7 @@ public class JtregTest {
                 "-Xmx512m",
                 "-XX:+UnlockDiagnosticVMOptions",
                 "-Xbatch",
+                "-XX:-UsePerfData",
                 "-XX:+LogCompilation",
                 // Stress* are c2-specific stress flags, so IgnoreUnrecognizedVMOptions is needed
                 "-XX:+IgnoreUnrecognizedVMOptions",
